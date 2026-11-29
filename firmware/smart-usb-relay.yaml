@@ -149,7 +149,7 @@ sensor:
     update_interval: 100ms
     internal: true
   # No charger voltage sensor: the VIN divider is on GPIO5 = ADC1_CH4, which doesn't work
-  # on ESP32-H2 rev v0.1 (erratum ADC-7227, fixed in v1.2). SuperMinis so far are v0.1.
+  # on ESP32-H2 rev v0.1 (erratum ADC-7227, fixed in v1.2), and the SuperMinis are v0.1.
 
 binary_sensor:
   - platform: gpio

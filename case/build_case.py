@@ -11,7 +11,7 @@
 import adsk.core
 import adsk.fusion
 
-# Board (measured on an assembled board, 2026-11-18)
+# Board (measured on an assembled board)
 X0, X1, Y0, Y1 = 100.0, 160.0, -130.0, -100.0
 PCB_T = 1.61
 MODULE_TOP = 12.7  # PCB bottom to the top of the SuperMini's USB-C
@@ -37,8 +37,8 @@ TUBE_D, TUBE_BORE = 4.0, 2.5  # lid tubes that clamp the board down around each 
 PRELOAD = 0.0  # make the tubes longer (0.1-0.2) if the board rattles
 LIP_T, LIP_H, FIT = 0.8, 3.0, 0.1  # base lip the lid slides over
 LIP_INSET = 3.0  # lips stop short of the rounded corners, where the skirt would get thin
-# Snap ridge on each long lip. It catches by SNAP - FIT; 0.3/0.15 with 20 degree flanks fell
-# off (first print, 2026-11-19). Gentle top flank to slide on, steep bottom flank to hold.
+# Snap ridge on each long lip. It catches by SNAP - FIT, which needs ~0.4 mm to hold on an FDM
+# print. Gentle top flank to slide on, steep bottom flank to hold.
 SNAP, SNAP_LEN = 0.5, 30.0
 SNAP_UP, SNAP_DOWN = 1.0, 0.4  # flank heights above/below the ridge's peak
 

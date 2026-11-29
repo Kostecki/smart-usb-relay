@@ -1,23 +1,23 @@
-# Smart USB Relay v1.0 — spec
+# Smart USB Relay v1.0 — design
 
 Inline USB-C box: charger → box → device. Switches and meters 5 V power to a USB gadget, controlled from Home Assistant via ESPHome over Thread.
 
 ## Electrical
 
-- 5 V only, power only: no USB PD, no Quick Charge, D+/D− not connected. 3 A continuous design target.
+- 5 V only, power only: no USB PD, no Quick Charge, D+/D− not connected. Rated 3 A continuous. The power path from J1 to J2 is ~0.09 Ω (contacts, fuse, switch, shunt), so the output sits ~0.27 V below the input at 3 A.
 - **Input (J1)**: 6-pin top-mount USB-C receptacle with THT shell legs.
   - 5.1 kΩ Rd on CC1/CC2 (always a 5 V sink).
   - TVS on VBUS_IN; ESD array on CC1/CC2.
   - 5 A fast-acting 1206 fuse; 10 µF input bulk cap.
   - CC1/CC2 → 1 kΩ → ADC (charger's advertised current: Default / 1.5 A / 3 A).
-  - 100k/100k divider + 100 nF → ADC (charger voltage).
-- **Switch**: current-limited USB load switch IC, ~20–30 mΩ, limit ~3.3–3.5 A, soft start, thermal shutdown, open-drain FAULT. EN pulled down (off while the ESP boots). Exact part chosen from JLC stock.
+  - 100k/100k divider + 100 nF → GPIO5 (charger voltage). Not read by the firmware; see the U1 pin map.
+- **Switch**: TPS2557 current-limited load switch, 22 mΩ, limit 3.03 A min / ~3.35 A typ, soft start, thermal shutdown, open-drain FAULT. EN pulled down (off while the ESP boots).
 - **Metering**: INA226 (I2C 0x40), 10 mΩ 1 % shunt (2010/2512), Kelvin traces. Measures the output side only.
 - **Output (J2)**: same connector as J1.
-  - 12 kΩ Rp to 3V3 on CC1/CC2 (1.5 A). Q2 (P-FET) adds a parallel Rp for 3 A, enabled only when the charger advertises 3 A. Q2 gate pulled up (off by default).
+  - 12 kΩ Rp to 3V3 on CC1/CC2 (1.5 A). Q1 (P-FET) adds a parallel Rp for 3 A, enabled only when the charger advertises 3 A. Q1 gate pulled up (off by default).
   - CC1/CC2 → 1 kΩ → ADC (attach detection).
-  - ESD array on CC1/CC2; 1 µF output cap; bleed resistor to 0 V when off.
-- **Controller (U1)**: ESP32-H2 SuperMini on 2×9 header pins or female headers (hand-soldered, not JLC-assembled). Raising it lets a USB-C plug reach its port for lid-off reflashing (and with female headers the module simply pulls out), and lets low parts sit underneath. Footprint assumes **15.24 mm row spacing — measure the real module before ordering**.
+  - ESD array on CC1/CC2; 10 µF output cap; bleed resistor to 0 V when off.
+- **Controller (U1)**: ESP32-H2 SuperMini on 2×9 header pins or female headers (hand-soldered, not JLC-assembled). Raising it lets a USB-C plug reach its port for lid-off reflashing (and with female headers the module simply pulls out), and lets low parts sit underneath. Footprint row spacing: 15.24 mm.
   - 5V pin fed from VBUS_IN through a Schottky diode (blocks backfeed from the SuperMini's own USB).
   - Its 3V3 pin supplies the rest of the board.
   - Antenna (opposite end from its USB-C) at a board edge with a copper keepout on both layers.
@@ -32,10 +32,10 @@ Only the two edge rows are used; the interior pads (GPIO22, 25, 26, 27) and B+/B
 | 2 | CC2_IN sense | ADC1_CH1 |
 | 3 | CC1_OUT sense | ADC1_CH2 |
 | 4 | CC2_OUT sense | ADC1_CH3 |
-| 5 | VIN sense | ADC1_CH4; **not usable on ESP32-H2 rev v0.1** (erratum ADC-7227, fixed in v1.2), so the firmware has no charger voltage sensor |
+| 5 | VIN sense | ADC1_CH4, which doesn't work on ESP32-H2 rev v0.1 (erratum ADC-7227; fixed in v1.2). The SuperMinis are v0.1, so the firmware doesn't read it |
 | 0 | FAULT (load switch FAULT + INA226 ALERT, wired-OR) | 10 kΩ pull-up |
 | 10 | EN_OUT | 100 kΩ pull-down |
-| 11 | RP3A_EN (Q2 gate, active low) | 100 kΩ pull-up |
+| 11 | RP3A_EN (Q1 gate, active low) | 100 kΩ pull-up |
 | 12 | I2C SDA | 4.7 kΩ pull-up |
 | 14 | I2C SCL | 4.7 kΩ pull-up |
 | 13 | onboard blue LED | optional internal status LED only |
@@ -55,10 +55,10 @@ Only the two edge rows are used; the interior pads (GPIO22, 25, 26, 27) and B+/B
 | RS1 | Vishay WSLP2512R0100FEA, 10 mΩ 1 % | C241862 | |
 | F1 | JFC1206-1500FS, 5 A fast | C136351 | |
 | D1 | SMF6.0A (unidirectional) | C19077499 | JLC Preferred (no setup fee) |
-| D2, D4 | SRV05-4 (SRV05-4-P-T7) | C85364 | JLC Preferred (no setup fee), same footprint as C13612; D2 VP → VBUS_IN; **D4 VP → +3V3** (on VBUS_OUT it would back-feed the off output to ~2.7 V through Rp) |
+| D2, D4 | SRV05-4 (SRV05-4-P-T7) | C85364 | JLC Preferred (no setup fee); D2 VP → VBUS_IN; **D4 VP → +3V3** (on VBUS_OUT it would back-feed the off output to ~2.7 V through Rp) |
 | D3 | B5819W | C8598 | Basic |
 | Q1 | AO3401A | C15127 | Basic; 3 A Rp switch |
-| C1, C5 | 10 µF 25 V 0805 | C15850 | C5 (output) raised from 1 µF |
+| C1, C5 | 10 µF 25 V 0805 | C15850 | Input and output bulk |
 | R12 | 10 kΩ | C25804 | Output bleed (0.5 mA when on; subtract in firmware if it matters) |
 
 Library approach: KiCad symbols (typed pins, so ERC is meaningful) + LCSC/EasyEDA footprints (JLC rotation/origin) for every JLC-placed non-passive, in `lcsc/LCSC.pretty`. Passives use KiCad's standard footprints. TPS2557 symbol and SuperMini symbol/footprint are in `Smart_USB_Relay.*`; the TPS2557 footprint has 6 thermal vias added.
@@ -89,15 +89,7 @@ Library approach: KiCad symbols (typed pins, so ERC is meaningful) + LCSC/EasyED
 - Test pads (not assembled): VBUS_IN, VBUS_OUT, 3V3, GND.
 - No buttons or LEDs exposed. Silkscreen (top side): `IN →`, `→ OUT`, `Smart USB Relay v1.0`. No date. Order with "Remove Order Number".
 
-## Deliverables
+## Ordering
 
-- KiCad schematic + PCB, ERC/DRC clean.
-- LCSC part numbers on every assembled part; JLC BOM + CPL with U1 and test pads excluded.
-- Gerbers + drill files.
-- ESPHome YAML.
-- Not ordered by Claude.
-
-## Before ordering
-
-- **Measure the SuperMini's row spacing** (pin centre to pin centre) and fix `ESP32-H2_SuperMini_Header` if it isn't 15.24 mm; also confirm the antenna sits at the end opposite the USB port.
-- Check JLC's assembly preview for orientation of the load switch, Q2, U3, ESD arrays, J1/J2.
+- Order files and steps: see the README. U1, the test pads and the mounting holes are excluded from the BOM and CPL.
+- Check JLC's assembly preview for the orientation of U2, Q1, U3, the ESD arrays and J1/J2.
