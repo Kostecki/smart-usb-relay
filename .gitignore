@@ -16,3 +16,6 @@ firmware/.esphome/
 firmware/secrets.yaml
 
 .DS_Store
+
+# Board model for the case, regenerated with the command in case/build_case.py
+case/*.step
