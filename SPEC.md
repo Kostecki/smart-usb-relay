@@ -32,7 +32,7 @@ Only the two edge rows are used; the interior pads (GPIO22, 25, 26, 27) and B+/B
 | 2 | CC2_IN sense | ADC1_CH1 |
 | 3 | CC1_OUT sense | ADC1_CH2 |
 | 4 | CC2_OUT sense | ADC1_CH3 |
-| 5 | VIN sense | ADC1_CH4 |
+| 5 | VIN sense | ADC1_CH4; **not usable on ESP32-H2 rev v0.1** (erratum ADC-7227, fixed in v1.2), so the firmware has no charger voltage sensor |
 | 0 | FAULT (load switch FAULT + INA226 ALERT, wired-OR) | 10 kΩ pull-up |
 | 10 | EN_OUT | 100 kΩ pull-down |
 | 11 | RP3A_EN (Q2 gate, active low) | 100 kΩ pull-up |
@@ -75,7 +75,7 @@ Library approach: KiCad symbols (typed pins, so ERC is meaningful) + LCSC/EasyED
 
 - Switch: Output (requested state)
 - Binary sensors: Device attached, Output powered, Overcurrent tripped
-- Sensors: Voltage, Current, Power, Energy (kWh, total_increasing), Charger voltage, Charger advertised current, Advertised to device
+- Sensors: Voltage, Current, Power, Energy (kWh, total_increasing), Charger advertised current, Advertised to device
 - Config: Power-on behavior (select), Force output (switch), Current limit (number)
 
 ## PCB

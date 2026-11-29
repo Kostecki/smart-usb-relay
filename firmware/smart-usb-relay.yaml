@@ -123,7 +123,7 @@ sensor:
     filters:
       - multiply: 0.001
 
-  # USB-C CC lines and charger voltage, read through 1 kΩ series resistors.
+  # USB-C CC lines, read through 1 kΩ series resistors.
   - platform: adc
     id: cc1_in
     pin: GPIO1
@@ -148,16 +148,8 @@ sensor:
     attenuation: 12db
     update_interval: 100ms
     internal: true
-  - platform: adc
-    name: Charger voltage
-    pin: GPIO5
-    attenuation: 12db
-    update_interval: 1s
-    accuracy_decimals: 2
-    entity_category: diagnostic
-    filters:
-      - multiply: 2.0 # 100k/100k divider
-      - throttle_average: 10s
+  # No charger voltage sensor: the VIN divider is on GPIO5 = ADC1_CH4, which doesn't work
+  # on ESP32-H2 rev v0.1 (erratum ADC-7227, fixed in v1.2). SuperMinis so far are v0.1.
 
 binary_sensor:
   - platform: gpio

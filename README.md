@@ -28,7 +28,7 @@ The config lives in the Home Assistant ESPHome dashboard (ESPHome 2026.10.0 or n
 
 Before it's on the board, the ADC pins float, so "Device attached" and the charger readings are meaningless.
 
-Entities: Output, Device attached, Output powered, Overcurrent tripped, Voltage, Current, Power, Energy, Charger voltage, Charger advertised current, Advertised to device; config: Power-on behavior, Force output, Current limit.
+Entities: Output, Device attached, Output powered, Overcurrent tripped, Voltage, Current, Power, Energy, Charger advertised current, Advertised to device; config: Power-on behavior, Force output, Current limit.
 
 ## Order files
 
