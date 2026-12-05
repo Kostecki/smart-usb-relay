@@ -1,11 +1,15 @@
-# Board: Generic ESP32-H2 Board (Generic)
-# Definition: definitions/boards/generic-esp32h2/manifest.yaml
-
 # Smart USB Relay — ESP32-H2 SuperMini, ESPHome over Thread.
 # Hardware, pin map and behaviour: ../SPEC.md
+#
+# A package, not a device config: each box has a small file in the ESPHome dashboard
+# that sets these substitutions and pulls this file from GitHub (see ../README.md):
+#   name, friendly_name  unique per box
+#   api_key              the box's API encryption key (also encrypts OTA)
+#   thread_tlv           the Thread dataset TLV
+# Secrets come in as substitutions, so the package needs no secrets.yaml of its own.
 esphome:
-  name: smart-usb-relay # unique per box
-  friendly_name: Smart USB Relay
+  name: ${name}
+  friendly_name: ${friendly_name}
   min_version: 2026.10.0
   on_boot:
     # After the restored select/globals are loaded, apply the power-on behaviour.
@@ -34,12 +38,12 @@ network:
 
 openthread:
   device_type: FTD # mains powered, so a Thread router
-  tlv: !secret thread_tlv
+  tlv: ${thread_tlv}
   force_dataset: true
 
 api:
   encryption:
-    key: !secret smart_usb_relay__api_encryption_key
+    key: ${api_key}
 ota:
   - platform: esphome
     encryption: {} # reuses the api encryption key
@@ -149,7 +153,7 @@ sensor:
     update_interval: 100ms
     internal: true
   # No charger voltage sensor: the VIN divider is on GPIO5 = ADC1_CH4, which doesn't work
-  # on ESP32-H2 rev v0.1 (erratum ADC-7227, fixed in v1.2), and the SuperMinis are v0.1.
+  # on ESP32-H2 rev v0.1 (erratum ADC-7227, fixed in v1.2). SuperMinis so far are v0.1.
 
 binary_sensor:
   - platform: gpio
